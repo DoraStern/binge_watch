@@ -1,9 +1,8 @@
-import { Card, Container, Alert } from "react-bootstrap";
+import { Container } from "react-bootstrap";
 import Form from "react-bootstrap/Form";
 import InputGroup from "react-bootstrap/InputGroup";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Button from "react-bootstrap/Button";
-import { Link } from "react-router-dom";
 import NavbarComponent from "./NavbarComponent";
 import axios from "axios";
 
@@ -11,7 +10,7 @@ import axios from "axios";
 export default function User() {
   const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [email, setEmail] = useState('');
+    const [email] = useState('');
 
     const register = () => {
         axios.post('http://localhost:3001/register', { username, password, email })

@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react';
-import { InputGroup, Col, Button, Row, Container, Card, Form } from 'react-bootstrap';
+import { Col, Button, Row, Container, Card, Form } from 'react-bootstrap';
 import NavbarComponent from '../components/NavbarComponent';
 import { NavLink } from "react-router-dom";
 import axios from 'axios';
@@ -11,8 +11,7 @@ import { AuthContext } from '../components/AuthContext';
 function Login() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [email, setEmail] = useState('');
-    const [token, setToken] = useState('');
+    const [token] = useState('');
     const { login } = useContext(AuthContext);
 
 
@@ -22,6 +21,9 @@ function Login() {
         const newToken = response.data.token; // Assuming response contains token
         login(newToken); // Call login function from context to update token
         alert('Logged in successfully');
+        window.location.href = '/';
+
+
       })
       .catch(error => {
         console.error(error);

@@ -1,43 +1,81 @@
-import { Accordion } from "react-bootstrap";
+import React, { useState, useEffect } from "react";
+import NavbarComponent from "../components/NavbarComponent";
 import ShowDetails from "../components/ShowDetail";
+import { Button, Col, Container, Form, Row } from "react-bootstrap";
+import UserShowDetail from "../components/UserShowDetail";
 
+function Home() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [userLibrary, setUserLibrary] = useState([]);
+  const [filteredLibrary, setFilteredLibrary] = useState([]);
+  const token = localStorage.getItem('token');
 
-function Home(){
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const query = e.target.elements.searchInput.value.trim().toLowerCase();
+    setSearchQuery(query);
 
+    if (query) {
+      const filtered = userLibrary.filter(show =>
+        show.name.toLowerCase().includes(query) ||
+        show.summary.toLowerCase().includes(query)
+      );
+      setFilteredLibrary(filtered);
+    } else {
+      setFilteredLibrary(userLibrary);
+    }
+  };
 
-return(
+  const fetchUserLibrary = async () => {
+    try {
+      const response = await fetch('http://localhost:3001/get-user-library', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-access-token': token,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+
+      const results = await response.json();
+      setUserLibrary(results);
+      setFilteredLibrary(results);
+    } catch (error) {
+      console.error('Error fetching user library: ', error);
+    }
+  };
+
+  useEffect(() => {
+    if (token) {
+      fetchUserLibrary();
+    }
+  }, [token]);
+
+  return (
     <>
-
-<Accordion>
-      <Accordion.Item eventKey="0">
-        <Accordion.Header>Accordion Item #1</Accordion.Header>
-        <Accordion.Body>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-          eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-          minim veniam, quis nostrud exercitation ullamco laboris nisi ut
-          aliquip ex ea commodo consequat. Duis aute irure dolor in
-          reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
-          pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-          culpa qui officia deserunt mollit anim id est laborum.
-        </Accordion.Body>
-      </Accordion.Item>
-      <Accordion.Item eventKey="1">
-        <Accordion.Header>Accordion Item #2</Accordion.Header>
-        <Accordion.Body>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-          eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-          minim veniam, quis nostrud exercitation ullamco laboris nisi ut
-          aliquip ex ea commodo consequat. Duis aute irure dolor in
-          reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
-          pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-          culpa qui officia deserunt mollit anim id est laborum.
-        </Accordion.Body>
-      </Accordion.Item>
-    </Accordion>
-<ShowDetails/>
-</>
-)
-
+      <Container>
+        <Form inline onSubmit={handleSearch}>
+          <Row className="d-flex justify-content-center mx-4 my-4">
+            <Col xs={6}>
+              <Form.Control
+                type="text"
+                placeholder="Search"
+                className="mr-sm-2"
+                name="searchInput"
+              />
+            </Col>
+            <Col xs="auto">
+              <Button type="submit">Search</Button>
+            </Col>
+          </Row>
+        </Form>
+      </Container>
+      <UserShowDetail showDataList={filteredLibrary} />
+    </>
+  );
 }
 
-export default Home
+export default Home;

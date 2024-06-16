@@ -64,6 +64,79 @@ app.post('/login', (req, res) => {
     });
 });
 
+// Add to Library route
+app.post('/add-to-library', (req, res) => {
+    const token = req.headers['x-access-token'];
+    if (!token) {
+        return res.status(401).send({ auth: false, message: 'No token provided.' });
+    }
+
+    jwt.verify(token, 'secret', (err, decoded) => {
+        if (err) {
+            return res.status(500).send({ auth: false, message: 'Failed to authenticate token.' });
+        }
+
+        const userId = decoded.id;
+        const { showId } = req.body;
+
+        const sql = 'INSERT INTO user_library (user_id, show_id) VALUES (?, ?)';
+        db.query(sql, [userId, showId], (err, result) => {
+            if (err) {
+                console.error('Error adding show to library:', err);
+                return res.status(500).send(err);
+            }
+            res.send({ message: 'Show added to library successfully' });
+        });
+    });
+});
+
+
+// Get User Library route
+app.get('/get-user-library', (req, res) => {
+    const token = req.headers['x-access-token'];
+    if (!token) {
+        return res.status(401).send({ auth: false, message: 'No token provided.' });
+    }
+
+    jwt.verify(token, 'secret', (err, decoded) => {
+        if (err) {
+            return res.status(500).send({ auth: false, message: 'Failed to authenticate token.' });
+        }
+
+        const userId = decoded.id;
+
+        const sql = `
+            SELECT show_id 
+            FROM user_library 
+            WHERE user_id = ?
+        `;
+
+        db.query(sql, [userId], (err, results) => {
+            if (err) {
+                console.error('Error fetching user library:', err);
+                return res.status(500).send(err);
+            }
+
+            const showIds = results.map(result => result.show_id);
+
+            Promise.all(showIds.map(showId => {
+                return fetch(`https://api.tvmaze.com/shows/${showId}`)
+                    .then(response => response.json())
+                    .catch(err => console.error('Error fetching show data:', err));
+            }))
+            .then(shows => {
+                res.send(shows);
+            })
+            .catch(err => {
+                console.error('Error fetching show data:', err);
+                res.status(500).send(err);
+            });
+        });
+    });
+});
+
+
+
 // A protected route example
 app.get('/me', (req, res) => {
     const token = req.headers['x-access-token'];

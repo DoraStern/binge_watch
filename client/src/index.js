@@ -11,6 +11,9 @@ import Login from './pages/Login';
 import Register from './components/Register';
 import AdminDashboard from './pages/AdminDashboard';
 import {  AuthProvider } from './components/AuthContext'
+import Discover from './pages/Discover';
+import ShowSeasons from './components/ShowSeasons';
+
 
 const router = createBrowserRouter([
   {
@@ -29,6 +32,16 @@ const router = createBrowserRouter([
     path: "admin",
     element: <AdminDashboard />,
   },
+  {
+    path: "discover",
+    element: <Discover/>,
+  },
+  {
+    path: "shows/:showId/seasons",
+    element: <ShowSeasons />,
+  }
+
+  
 ]);
 
 const root = ReactDOM.createRoot(document.getElementById('root'));

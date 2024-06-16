@@ -17,28 +17,24 @@ function NavbarComponent() {
   };
   return (
     <Navbar expand="lg" className="bg-body-tertiary">
-        <Container>
-          <Navbar.Brand href="#home">BingeWatch</Navbar.Brand>
-          <Navbar.Toggle aria-controls="basic-navbar-nav" />
-          <Navbar.Collapse id="basic-navbar-nav">
-            <Nav className="mr-auto">
-              <NavLink to="/"   className="link-secondary link-underline-opacity-0"  >Home</NavLink>
-            
-            {!isAuthenticated && ( // Conditionally render login button based on context value
-              <NavLink to="/login" className="link-secondary link-underline-opacity-0">Login</NavLink>
-            )}
-            {isAuthenticated && (
-              <>
-              <NavLink to="/profile" className="link-secondary link-underline-opacity-0">Profile</NavLink>
-              <NavLink to="/" onClick={handleLogout} className="link-secondary link-underline-opacity-0">Logout</NavLink>              </>
-            )}
-            
-      
-      
-            </Nav>
-          </Navbar.Collapse>
-        </Container>
-      </Navbar>
+  <Container>
+    <Navbar.Brand href="#home">BingeWatch</Navbar.Brand>
+    <Navbar.Toggle aria-controls="basic-navbar-nav" />
+    <Navbar.Collapse id="basic-navbar-nav">
+      <Nav className="p-2">  <NavLink to="/" className="link-secondary link-underline-opacity-0 my-2 mx-2">Home</NavLink>
+        <NavLink to="/discover" className="link-secondary link-underline-opacity-0 my-2 mx-2">Discover</NavLink>
+        {!isAuthenticated && (
+          <NavLink to="/login" className="link-secondary link-underline-opacity-0 my-2 mx-2">Login</NavLink>
+        )}
+        {isAuthenticated && (
+          <>
+            <NavLink to="/profile" className="link-secondary link-underline-opacity-0 my-2 mx-2">Profile</NavLink>
+            <NavLink to="/" onClick={handleLogout} className="link-secondary link-underline-opacity-0 my-2 mx-2 ml-auto">Logout</NavLink>  </>
+        )}
+      </Nav>
+    </Navbar.Collapse>
+  </Container>
+</Navbar>
   )
 }
 
