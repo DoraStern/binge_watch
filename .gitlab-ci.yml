@@ -19,7 +19,23 @@ test:
 
 deploy:
   stage: deploy
-  script:
-    - echo "** Deployment logic goes here **"  # Replace with specific deployment steps
+script:
+    # Assuming you have built your React app in 'client/build' and your server entry point is 'server/app.js'
+    - cd server
+    - npm ci --only=production  # Install only production dependencies for the server
+    - pm2 stop all  # Stop any running Node.js processes (if using PM2)
+    - pm2 delete all  # Delete stopped processes from PM2
+    - pm2 start app.js --name "your-app-name"  # Start your Node.js application with PM2 (replace 'app.js' with your entry point)
+
+    # Example: Deploying React app to a web server (e.g., Nginx, Apache)
+    - cd ../client/build  # Navigate to React build directory
+    - tar czf build.tar.gz *  # Create a tarball of the build directory
+    - scp build.tar.gz user@your-server-ip:/path/to/deploy  # Transfer tarball to your server via SSH
+    - ssh user@your-server-ip 'cd /path/to/deploy && tar xzf build.tar.gz'  # Extract tarball on the server
+    - ssh user@your-server-ip 'rm /path/to/deploy/build.tar.gz'  # Clean up tarball after extraction
+
+    # Example: Restart Nginx or other web server to serve React app (assuming it's configured to serve static files)
+    - ssh user@your-server-ip 'sudo systemctl restart nginx'  # Restart Nginx to serve updated React app
+
   only:
     - master  # Run deployment only on pushes to the master branch
