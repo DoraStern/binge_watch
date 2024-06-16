@@ -13,6 +13,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import {  AuthProvider } from './components/AuthContext'
 import Discover from './pages/Discover';
 import ShowSeasons from './components/ShowSeasons';
+import Home from './pages/Home';
 
 
 const router = createBrowserRouter([
@@ -39,6 +40,10 @@ const router = createBrowserRouter([
   {
     path: "shows/:showId/seasons",
     element: <ShowSeasons />,
+  },
+  {
+    path: "home",
+    element: <Home />,
   }
 
   

@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Container, Card, Row, Col, Spinner, Image, Button } from 'react-bootstrap';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 function ShowDetails({ searchQuery }) {
   const [showDataList, setShowDataList] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [cachedShows, setCachedShows] = useState([]);
   const [generatedNumbers, setGeneratedNumbers] = useState(new Set());
   const [searchResults, setSearchResults] = useState([]);
   const token = localStorage.getItem('token'); // Assuming you store the token in localStorage
@@ -37,6 +36,8 @@ function ShowDetails({ searchQuery }) {
       setLoading(true);
       const shows = await Promise.all(promises);
       setShowDataList((prevShowDataList) => [...prevShowDataList, ...shows]);
+      // Save the fetched shows to local storage
+      localStorage.setItem('cachedShows', JSON.stringify(shows));
     } catch (error) {
       console.error('Error fetching data: ', error);
     } finally {
@@ -44,15 +45,10 @@ function ShowDetails({ searchQuery }) {
     }
   };
 
-  const generateAndFetchRandomShows = () => {
-    const randomShowIds = generateUniqueRandomNumbers(10);
-    fetchShowData(randomShowIds);
-    setCachedShows(randomShowIds); // Store the generated show ids in cachedShows state
-  };
-
   const handleGenerateNewShows = () => {
     setShowDataList([]); // Clear existing show data
-    generateAndFetchRandomShows(); // Generate new random shows
+    const randomShowIds = generateUniqueRandomNumbers(10);
+    fetchShowData(randomShowIds);
   };
 
   const addToLibrary = async (showId) => {
@@ -99,14 +95,23 @@ function ShowDetails({ searchQuery }) {
   };
 
   useEffect(() => {
+    const generateAndFetchRandomShows = () => {
+      const randomShowIds = generateUniqueRandomNumbers(10);
+      fetchShowData(randomShowIds);
+    };
+
     if (searchQuery) {
       fetchSearchResults(searchQuery);
     } else {
-      if (showDataList.length === 0) {
+      // Check for cached shows in local storage
+      const cachedShows = JSON.parse(localStorage.getItem('cachedShows'));
+      if (cachedShows && cachedShows.length > 0) {
+        setShowDataList(cachedShows);
+      } else {
         generateAndFetchRandomShows();
       }
     }
-  }, [searchQuery]); // Re-fetch when searchQuery changes
+  }, [searchQuery, generateUniqueRandomNumbers]); // Re-fetch when searchQuery changes
 
   const truncateHTML = (html, n) => {
     const div = document.createElement('div');
@@ -122,6 +127,12 @@ function ShowDetails({ searchQuery }) {
   const displayedShows = searchResults.length ? searchResults : showDataList;
 
   return (
+    <>
+    <div className="d-flex justify-content-center mt-3 my-3">
+        <Button onClick={handleGenerateNewShows} disabled={loading}>
+          Generate New Shows
+        </Button>
+      </div>
     <Container className="pt-3">
       {displayedShows.map((showData, index) => (
         <Card className="mx-auto mb-3" key={index} >
@@ -147,7 +158,7 @@ function ShowDetails({ searchQuery }) {
                     ) : (
                       " - Ongoing )"
                     )}</Card.Title>
-                  <Card.Text dangerouslySetInnerHTML={{ __html: truncateHTML(showData.summary, 300) }}></Card.Text>
+                  <Card.Text dangerouslySetInnerHTML={{ __html: truncateHTML(showData.summary, 300) }} className="text-justify d-flex justify-content-center"></Card.Text>
                 </Card.Body>
               </Row>
               <Row>
@@ -158,9 +169,7 @@ function ShowDetails({ searchQuery }) {
                 </Col>
               </Row>
             </Col>
-
           </Row>
-
         </Card>
       ))}
       {loading && (
@@ -170,12 +179,9 @@ function ShowDetails({ searchQuery }) {
           </Spinner>
         </div>
       )}
-      <div className="d-flex justify-content-center mt-3">
-        <Button onClick={handleGenerateNewShows} disabled={loading}>
-          Generate New Shows
-        </Button>
-      </div>
+      
     </Container>
+    </>
   );
 }
 

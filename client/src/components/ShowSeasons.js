@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Container, Card, Row, Col, Spinner, Button, Accordion, Image, CardText } from 'react-bootstrap';
+import { Container, Card, Row, Col, Spinner, Button, Accordion, Image } from 'react-bootstrap';
 import { useParams, useNavigate } from 'react-router-dom';
 import NavbarComponent from './NavbarComponent';
 
@@ -63,6 +63,7 @@ function ShowSeasons() {
   return (
     <>
       <NavbarComponent />
+      
       <Container className="pt-3">
         <Button onClick={() => navigate('/discover')} className="mb-3">Back</Button>
         {loading ? (
@@ -75,7 +76,7 @@ function ShowSeasons() {
           <Accordion defaultActiveKey="0">
             {seasons.map((season, index) => (
               <Accordion.Item key={index} eventKey={index.toString()} onClick={() => handleAccordionClick(index, season.id)}>
-                <Accordion.Header>Season {season.number}</Accordion.Header>
+                <Accordion.Header className="mx-2 my-2">Season {season.number}</Accordion.Header>
                 <Accordion.Body>
                   {season.episodes ? (
                     season.episodes.map((episode, episodeIndex) => (

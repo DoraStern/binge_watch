@@ -1,35 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Container, Card, Row, Col, Spinner, Image, Button } from 'react-bootstrap';
+import { Container, Card, Row, Col, Image} from 'react-bootstrap';
 
 function UserShowDetail({ showDataList = [] }) {
-    const token = localStorage.getItem('token');
-  
-    const addToLibrary = async (showId) => {
-      if (!token) {
-        alert('You need to be logged in to add shows to your library');
-        return;
-      }
-  
-      try {
-        const response = await fetch('http://localhost:3001/add-to-library', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-access-token': token,
-          },
-          body: JSON.stringify({ showId }),
-        });
-  
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
-        }
-  
-        const result = await response.json();
-        alert(result.message);
-      } catch (error) {
-        console.error('Error adding show to library: ', error);
-      }
-    };
   
     const truncateHTML = (html, n) => {
       const div = document.createElement('div');
