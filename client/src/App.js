@@ -5,11 +5,9 @@ import { AuthProvider } from './components/AuthContext';
 import Discover from './pages/Discover';
 
 
-
  function App(props) {
     return (
       <AuthProvider> {/* Wrap the entire App with AuthProvider */}
-        
         <Discover />
       </AuthProvider>
     );

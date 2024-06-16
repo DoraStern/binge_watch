@@ -91,49 +91,6 @@ app.post('/add-to-library', (req, res) => {
 });
 
 
-// Get User Library route
-app.get('/get-user-library', (req, res) => {
-    const token = req.headers['x-access-token'];
-    if (!token) {
-        return res.status(401).send({ auth: false, message: 'No token provided.' });
-    }
-
-    jwt.verify(token, 'secret', (err, decoded) => {
-        if (err) {
-            return res.status(500).send({ auth: false, message: 'Failed to authenticate token.' });
-        }
-
-        const userId = decoded.id;
-
-        const sql = `
-            SELECT show_id 
-            FROM user_library 
-            WHERE user_id = ?
-        `;
-
-        db.query(sql, [userId], (err, results) => {
-            if (err) {
-                console.error('Error fetching user library:', err);
-                return res.status(500).send(err);
-            }
-
-            const showIds = results.map(result => result.show_id);
-
-            Promise.all(showIds.map(showId => {
-                return fetch(`https://api.tvmaze.com/shows/${showId}`)
-                    .then(response => response.json())
-                    .catch(err => console.error('Error fetching show data:', err));
-            }))
-            .then(shows => {
-                res.send(shows);
-            })
-            .catch(err => {
-                console.error('Error fetching show data:', err);
-                res.status(500).send(err);
-            });
-        });
-    });
-});
 
 
 

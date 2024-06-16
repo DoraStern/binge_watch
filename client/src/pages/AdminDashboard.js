@@ -1,16 +1,19 @@
 import { Card, Container } from "react-bootstrap";
 import React, { useState, useEffect } from "react";
-import Button from "react-bootstrap/Button";
 import NavbarComponent from "../components/NavbarComponent";
 
 export default function User() {
 
-  const [users, setUsers] = useState([]);// State variable to track if username already exists
-  const [deletedUser, setDeletedUser] = useState(null);
+  const [users, setUsers] = useState([]); // State variable to track users
 
 
+  // Function to fetch all users from the server
   const fetchUserData = () => {
-    fetch("http://localhost:8080/user/getAll")
+    fetch("http://localhost:3001/users", {
+      headers: {
+        'x-access-token': localStorage.getItem('token') // Assuming token is stored in localStorage
+      }
+    })
     .then(res => res.json())
     .then(result => {
       setUsers(result);
@@ -20,56 +23,29 @@ export default function User() {
     });
   };
 
-  const handleDelete = (userId) => {
 
-    alert("Deleting user")
-    // Send a DELETE request to the server to delete the user
-  fetch(`http://localhost:8080/user/delete/${userId}`, {
-    method: "DELETE",
-    headers: { "Content-Type": "application/json" },
-  }).then(() => {
-    // Once the user is deleted, remove the user from the local state
-    setUsers(users.filter(u => u.id !== userId));
-    setDeletedUser(null);
-     // Reset deletedUser state
-  }).catch(error => {
-    console.error("Error deleting user:", error);
-    // Handle errors if any
-  });
-  };
 
-  useEffect(()=>{
-    fetch("http://localhost:8080/user/getAll")
-    .then(res=>res.json())
-    .then((result)=>{
-      setUsers(result);
-  }
-  )
-},[])
+  useEffect(() => {
+    fetchUserData(); // Fetch users on component mount
+  }, []);
+
   return (
     <>
-    <NavbarComponent/>
-      
+      <NavbarComponent />
       <Container>
-<h1>Users</h1>
-</Container>
-{users.map(user=>(
-  <Container key={user.id}>
-    <Card>
-      <Card.Body>Id:{user.id}<br/> 
-      Username:{user.username}<br/>
-      Password:{user.password}
-
-      <Button 
-      key={user.id} 
-      variant="primary" 
-      onClick={() => handleDelete(user.id)} >Delete</Button>
-      </Card.Body>
-    </Card>
-
-</Container>
-))}
-
+        <h1>Users</h1>
+      </Container>
+      {users.map(user => (
+        <Container key={user.id}>
+          <Card>
+            <Card.Body>
+              Id: {user.id}<br/>
+              Username: {user.username}<br/>
+             
+            </Card.Body>
+          </Card>
+        </Container>
+      ))}
     </>
   );
 }
