@@ -58,7 +58,7 @@ function Home() {
       <Container>
         <Form inline onSubmit={handleSearch}>
           <Row className="d-flex justify-content-center mx-4 my-4">
-            <Col xs={6}>
+            <Col xs={6} >
               <Form.Control
                 type="text"
                 placeholder="Search"
@@ -66,7 +66,6 @@ function Home() {
                 name="searchInput"
               />
             </Col>
-            <div display="none"> {searchQuery}</div>
             <Col xs="auto">
               <Button type="submit">Search</Button>
             </Col>

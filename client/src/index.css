@@ -11,3 +11,10 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+
+.placeholder-image {
+  background-color: #ddd;
+  background-image: url("./images/depositphotos_247872612-stock-illustration-no-image-available-icon-vector.webp");
+}
+

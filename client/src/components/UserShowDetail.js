@@ -1,6 +1,7 @@
 import { Container, Card, Row, Col, Image} from 'react-bootstrap';
 
 function UserShowDetail({ showDataList = [] }) {
+    const token = localStorage.getItem('token');
   
     const truncateHTML = (html, n) => {
       const div = document.createElement('div');

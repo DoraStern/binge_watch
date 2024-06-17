@@ -27,6 +27,21 @@ db.connect((err) => {
     }
     console.log('MySQL connected...');
 });
+
+const verifyToken = (req, res, next) => {
+    const token = req.headers['x-access-token'];
+    if (!token) {
+        return res.status(401).send({ auth: false, message: 'No token provided.' });
+    }
+
+    jwt.verify(token, 'secret', (err, decoded) => {
+        if (err) {
+            return res.status(500).send({ auth: false, message: 'Failed to authenticate token.' });
+        }
+        req.userId = decoded.id;
+        next();
+    });
+};
 // Register route
 app.post('/register', (req, res) => {
     const { username, password } = req.body;
@@ -64,6 +79,57 @@ app.post('/login', (req, res) => {
     });
 });
 
+
+app.get('/get-watched-episodes', verifyToken, (req, res) => {
+    const userId = req.userId;
+    const sql = 'SELECT episode_id FROM user_episodes WHERE user_id = ?';
+  
+    db.query(sql, [userId], (err, results) => {
+      if (err) {
+        console.error('Error fetching watched episodes:', err);
+        return res.status(500).send(err);
+      }
+  
+      const watchedEpisodes = results.reduce((acc, row) => {
+        acc[row.episode_id] = true;
+        return acc;
+      }, {});
+  
+      res.send(watchedEpisodes);
+    });
+  });
+  
+  
+
+
+  app.post('/toggle-episode', verifyToken, (req, res) => {
+    const { episodeIds, checked } = req.body;
+    const userId = req.userId;
+  
+    if (!Array.isArray(episodeIds) || episodeIds.length === 0) {
+      return res.status(400).json({ error: 'Invalid episodeIds provided' });
+    }
+  
+    const values = episodeIds.map((episodeId) => [userId, episodeId]);
+  
+    const sql = checked
+      ? 'INSERT INTO user_episodes (user_id, episode_id) VALUES ? ON DUPLICATE KEY UPDATE user_id=user_id'
+      : 'DELETE FROM user_episodes WHERE user_id = ? AND episode_id IN (?)';
+  
+    const params = checked ? [values] : [userId, episodeIds];
+  
+    db.query(sql, params, (err, result) => {
+      if (err) {
+        console.error('Error toggling episodes:', err);
+        return res.status(500).send(err);
+      }
+  
+      const message = checked ? 'Episodes added successfully' : 'Episodes removed successfully';
+      res.send({ message });
+    });
+  });
+  
+
 // Add to Library route
 app.post('/add-to-library', (req, res) => {
     const token = req.headers['x-access-token'];
@@ -91,6 +157,48 @@ app.post('/add-to-library', (req, res) => {
 });
 
 
+app.get('/get-user-library', (req, res) => {
+    const token = req.headers['x-access-token'];
+    if (!token) {
+        return res.status(401).send({ auth: false, message: 'No token provided.' });
+    }
+
+    jwt.verify(token, 'secret', (err, decoded) => {
+        if (err) {
+            return res.status(500).send({ auth: false, message: 'Failed to authenticate token.' });
+        }
+
+        const userId = decoded.id;
+
+        const sql = `
+            SELECT show_id 
+            FROM user_library 
+            WHERE user_id = ?
+        `;
+
+        db.query(sql, [userId], (err, results) => {
+            if (err) {
+                console.error('Error fetching user library:', err);
+                return res.status(500).send(err);
+            }
+
+            const showIds = results.map(result => result.show_id);
+
+            Promise.all(showIds.map(showId => {
+                return fetch(`https://api.tvmaze.com/shows/${showId}`)
+                    .then(response => response.json())
+                    .catch(err => console.error('Error fetching show data:', err));
+            }))
+            .then(shows => {
+                res.send(shows);
+            })
+            .catch(err => {
+                console.error('Error fetching show data:', err);
+                res.status(500).send(err);
+            });
+        });
+    });
+});
 
 
 
