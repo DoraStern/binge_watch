@@ -35,7 +35,8 @@ function NavbarComponent() {
         {isAuthenticated && (
           <>
           
-            <NavLink to="/profile" className="link-secondary link-underline-opacity-0 my-2 mx-2 text-light">Profile</NavLink>
+          
+          {/*<NavLink to="/profile" className="link-secondary link-underline-opacity-0 my-2 mx-2 text-light">Profile</NavLink>*/}
             <NavLink to="/" onClick={handleLogout} className="link-secondary link-underline-opacity-0 my-2 mx-2 ml-auto text-light">Logout</NavLink>  </>
         )}
       

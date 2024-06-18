@@ -36,10 +36,7 @@ function ShowSeasons() {
         console.error("Error fetching show details: ", error);
       }
     };
-
-
-    
-
+  
     const fetchSeasons = async () => {
       try {
         const response = await fetch(
@@ -49,14 +46,18 @@ function ShowSeasons() {
           throw new Error("Network response was not ok");
         }
         const data = await response.json();
-        setSeasons(data);
+        const seasonsWithEpisodes = await Promise.all(
+          data.map(async (season) => {
+            const episodes = await fetchEpisodesForSeason(season.id);
+            return { ...season, episodes };
+          })
+        );
+        setSeasons(seasonsWithEpisodes);
       } catch (error) {
         console.error("Error fetching seasons: ", error);
-      } finally {
-        setLoading(false);
       }
     };
-
+  
     const fetchWatchedEpisodes = async () => {
       const token = localStorage.getItem("token");
       if (!token) {
@@ -81,7 +82,7 @@ function ShowSeasons() {
         return {};
       }
     };
-
+  
     const initializeData = async () => {
       setLoading(true);
       try {
@@ -95,20 +96,18 @@ function ShowSeasons() {
         setLoading(false);
       }
     };
-
+  
     initializeData();
   }, [showId]);
-
-
+  
   const displayGenres = (genres) => {
-    // Check if genres is an array and has elements
     if (genres && genres.length > 0) {
-      return genres.join(", "); // Join genres with comma and space
+      return genres.join(", ");
     } else {
-      return "No genres available"; // Handle empty genres case
+      return "No genres available";
     }
   };
-
+  
   const fetchEpisodesForSeason = async (seasonId) => {
     try {
       const response = await fetch(
@@ -124,10 +123,9 @@ function ShowSeasons() {
       return [];
     }
   };
-
+  
   const handleAccordionClick = async (index, seasonId) => {
     if (seasons[index].episodes) {
-      // If episodes are already fetched, do nothing
       return;
     }
     try {
@@ -142,14 +140,14 @@ function ShowSeasons() {
       setLoading(false);
     }
   };
-
+  
   const handleCheckboxChange = async (episodeId, checked) => {
     const token = localStorage.getItem("token");
     if (!token) {
       alert("You need to be logged in to add episodes to your collection");
       return;
     }
-
+  
     try {
       const response = await fetch("http://localhost:3001/toggle-episode", {
         method: "POST",
@@ -158,15 +156,16 @@ function ShowSeasons() {
           "x-access-token": token,
         },
         body: JSON.stringify({
-          episodeId: episodeId,
+          episodeIds: [episodeId], // Pass episodeId as an array for consistency with backend
           checked: checked,
         }),
       });
-
+  
       if (!response.ok) {
         throw new Error("Network response was not ok");
       }
-
+  
+      // Assuming successful response updates frontend state
       setWatchedEpisodes((prev) => ({
         ...prev,
         [episodeId]: checked,
@@ -175,14 +174,15 @@ function ShowSeasons() {
       console.error("Error toggling episode: ", error);
     }
   };
-
+  
+  
   const handleMarkAllChange = async (seasonId, checked) => {
     const token = localStorage.getItem("token");
     if (!token) {
       alert("You need to be logged in to add episodes to your collection");
       return;
     }
-
+  
     try {
       const season = seasons.find((s) => s.id === seasonId);
       if (season && season.episodes) {
@@ -197,11 +197,12 @@ function ShowSeasons() {
             checked: checked,
           }),
         });
-
+  
         if (!response.ok) {
           throw new Error("Network response was not ok");
         }
-
+  
+        // Assuming successful response updates frontend state
         setWatchedEpisodes((prev) => {
           const updatedWatchedEpisodes = { ...prev };
           season.episodes.forEach((episode) => {
@@ -209,12 +210,15 @@ function ShowSeasons() {
           });
           return updatedWatchedEpisodes;
         });
+  
+        alert("Episodes have been added to your library!");
       }
     } catch (error) {
       console.error("Error toggling all episodes: ", error);
     }
   };
-
+  
+  
   return (
     <>
       <NavbarComponent />

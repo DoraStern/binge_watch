@@ -112,11 +112,14 @@ app.get('/get-watched-episodes', verifyToken, (req, res) => {
   
     const values = episodeIds.map((episodeId) => [userId, episodeId]);
   
-    const sql = checked
-      ? 'INSERT INTO user_episodes (user_id, episode_id) VALUES ? ON DUPLICATE KEY UPDATE user_id=user_id'
-      : 'DELETE FROM user_episodes WHERE user_id = ? AND episode_id IN (?)';
-  
-    const params = checked ? [values] : [userId, episodeIds];
+    let sql, params;
+    if (checked) {
+      sql = 'INSERT INTO user_episodes (user_id, episode_id) VALUES ? ON DUPLICATE KEY UPDATE user_id=user_id';
+      params = [values];
+    } else {
+      sql = 'DELETE FROM user_episodes WHERE user_id = ? AND episode_id IN (?)';
+      params = [userId, episodeIds];
+    }
   
     db.query(sql, params, (err, result) => {
       if (err) {
@@ -124,14 +127,14 @@ app.get('/get-watched-episodes', verifyToken, (req, res) => {
         return res.status(500).send(err);
       }
   
-      const message = checked ? 'Episodes added successfully' : 'Episodes removed successfully';
+      const message = checked ? 'Episodes added to your library successfully' : 'Episodes removed from your library successfully';
       res.send({ message });
     });
   });
   
+  
 
-// Add to Library route
-app.post('/add-to-library', (req, res) => {
+  app.post('/add-to-library', (req, res) => {
     const token = req.headers['x-access-token'];
     if (!token) {
         return res.status(401).send({ auth: false, message: 'No token provided.' });
@@ -145,7 +148,7 @@ app.post('/add-to-library', (req, res) => {
         const userId = decoded.id;
         const { showId } = req.body;
 
-        const sql = 'INSERT INTO user_library (user_id, show_id) VALUES (?, ?)';
+        const sql = 'INSERT INTO user_library (user_id, show_id, date_added) VALUES (?, ?, CURRENT_TIMESTAMP)';
         db.query(sql, [userId, showId], (err, result) => {
             if (err) {
                 console.error('Error adding show to library:', err);
