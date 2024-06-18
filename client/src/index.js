@@ -14,6 +14,10 @@ import {  AuthProvider } from './components/AuthContext'
 import Discover from './pages/Discover';
 import ShowSeasons from './components/ShowSeasons';
 import Home from './pages/Home';
+import {disableReactDevTools} from'@fvilers/disable-react-devtools';
+
+
+if (process.env.NODE_ENV=== 'production') disableReactDevTools();
 
 
 const router = createBrowserRouter([

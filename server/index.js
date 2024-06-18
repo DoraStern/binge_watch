@@ -156,6 +156,32 @@ app.post('/add-to-library', (req, res) => {
     });
 });
 
+app.post('/remove-from-library', (req, res) => {
+    const token = req.headers['x-access-token'];
+    if (!token) {
+        return res.status(401).send({ auth: false, message: 'No token provided.' });
+    }
+
+    jwt.verify(token, 'secret', (err, decoded) => {
+        if (err) {
+            return res.status(500).send({ auth: false, message: 'Failed to authenticate token.' });
+        }
+
+        const userId = decoded.id;
+        const { showId } = req.body;
+
+        const sql = 'DELETE FROM user_library WHERE user_id = ? AND show_id = ?';
+        db.query(sql, [userId, showId], (err, result) => {
+            if (err) {
+                console.error('Error removing show from library:', err);
+                return res.status(500).send(err);
+            }
+            res.send({ message: 'Show removed from library successfully' });
+        });
+    });
+});
+
+
 
 app.get('/get-user-library', (req, res) => {
     const token = req.headers['x-access-token'];

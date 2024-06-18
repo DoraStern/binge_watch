@@ -45,7 +45,7 @@ function Login() {
     return (
       <>
       <NavbarComponent/>
-        <Container>
+        <Container >
             <Row className="vh-100 d-flex justify-content-center align-items-center">
                 <Col md={10} lg={8} xs={12}>
                     <div className="border border-3 border-primary"></div>

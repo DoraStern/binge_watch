@@ -128,12 +128,12 @@ function ShowDetails({ searchQuery }) {
 
   return (
     <>
-    <div className="d-flex justify-content-center mt-3 my-3">
+    <div className="d-flex justify-content-center my-3 ">
         <Button onClick={handleGenerateNewShows} disabled={loading}>
           Generate New Shows
         </Button>
       </div>
-    <Container className="pt-3">
+    <Container  fluid className="p-5 pt-1">
       {displayedShows.map((showData, index) => (
         <Card className="mx-auto mb-3" key={index} >
           <Row noGutters>

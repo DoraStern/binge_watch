@@ -16,27 +16,27 @@ function NavbarComponent() {
     logout(); 
   };
   return (
-    <Navbar expand="lg" className="bg-body-tertiary">
+    <Navbar expand="lg" className="bg-dark p-4">
   <Container>
-    <Navbar.Brand href="#home">BingeWatch</Navbar.Brand>
+    <Navbar.Brand href="#home" className="text-light">BingeWatch</Navbar.Brand>
     <Navbar.Toggle aria-controls="basic-navbar-nav" />
     <Navbar.Collapse id="basic-navbar-nav">
     {isAuthenticated && (
           <>
           
-           <NavLink to="/home" className="link-secondary link-underline-opacity-0 my-2 mx-2">Home</NavLink> </>
+           <NavLink to="/home" className="link-secondary link-underline-opacity-0 my-2 mx-2 text-light">Home</NavLink> </>
         )}
       
       
-        <NavLink to="/discover" className="link-secondary link-underline-opacity-0 my-2 mx-2">Discover</NavLink>
+        <NavLink to="/discover" className="link-secondary link-underline-opacity-0 my-2 mx-2 text-light">Discover</NavLink>
         {!isAuthenticated && (
-          <NavLink to="/login" className="link-secondary link-underline-opacity-0 my-2 mx-2">Login</NavLink>
+          <NavLink to="/login" className="link-secondary link-underline-opacity-0 my-2 mx-2 text-light">Login</NavLink>
         )}
         {isAuthenticated && (
           <>
           
-            <NavLink to="/profile" className="link-secondary link-underline-opacity-0 my-2 mx-2">Profile</NavLink>
-            <NavLink to="/" onClick={handleLogout} className="link-secondary link-underline-opacity-0 my-2 mx-2 ml-auto">Logout</NavLink>  </>
+            <NavLink to="/profile" className="link-secondary link-underline-opacity-0 my-2 mx-2 text-light">Profile</NavLink>
+            <NavLink to="/" onClick={handleLogout} className="link-secondary link-underline-opacity-0 my-2 mx-2 ml-auto text-light">Logout</NavLink>  </>
         )}
       
     </Navbar.Collapse>
