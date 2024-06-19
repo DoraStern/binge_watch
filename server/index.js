@@ -98,6 +98,8 @@ app.get('/get-watched-episodes', verifyToken, (req, res) => {
       res.send(watchedEpisodes);
     });
   });
+
+
   
   
 
@@ -228,6 +230,63 @@ app.get('/get-user-library', (req, res) => {
         });
     });
 });
+
+// Update the existing add-comment endpoint
+app.post('/add-comment', verifyToken, (req, res) => {
+    const userId = req.userId;
+    const { showId, comment } = req.body;
+  
+    if (!comment || typeof comment !== 'string' || comment.trim().length === 0) {
+      return res.status(400).send({ error: 'Invalid comment provided' });
+    }
+  
+    const sql = 'INSERT INTO user_comments (user_id, show_id, comment, date_added) VALUES (?, ?, ?, CURRENT_TIMESTAMP)';
+    db.query(sql, [userId, showId, comment], (err, result) => {
+      if (err) {
+        console.error('Error adding comment:', err);
+        return res.status(500).send(err);
+      }
+  
+      // Fetch the added comment to return
+      const fetchCommentSql = 'SELECT user_comments.id, user_comments.comment, user_comments.date_added, user.username FROM user_comments JOIN user ON user_comments.user_id = user.id WHERE user_comments.id = ?';
+      db.query(fetchCommentSql, [result.insertId], (err, commentResult) => {
+        if (err) {
+          console.error('Error fetching added comment:', err);
+          return res.status(500).send(err);
+        }
+        res.send(commentResult[0]);
+      });
+    });
+  });
+  
+
+app.post('/remove-comment', verifyToken, (req, res) => {
+    const userId = req.userId;
+    const { commentId } = req.body;
+
+    const sql = 'DELETE FROM user_comments WHERE id = ? AND user_id = ?';
+    db.query(sql, [commentId, userId], (err, result) => {
+        if (err) {
+            console.error('Error removing comment:', err);
+            return res.status(500).send(err);
+        }
+        res.send({ message: 'Comment removed successfully' });
+    });
+});
+
+// Add this endpoint in your backend server code
+app.get('/get-comments', (req, res) => {
+    const { showId } = req.query;
+    const sql = 'SELECT user_comments.id, user_comments.comment, user_comments.date_added, user.username FROM user_comments JOIN user ON user_comments.user_id = user.id WHERE user_comments.show_id = ?';
+    db.query(sql, [showId], (err, results) => {
+      if (err) {
+        console.error('Error fetching comments:', err);
+        return res.status(500).send(err);
+      }
+      res.send(results);
+    });
+  });
+  
 
 
 

@@ -14,6 +14,8 @@ import {
 } from "react-bootstrap";
 import { useParams, useNavigate } from "react-router-dom";
 import NavbarComponent from "./NavbarComponent";
+import Comments from "./Comments";
+
 
 function ShowSeasons() {
   const { showId } = useParams();
@@ -389,7 +391,10 @@ function ShowSeasons() {
                 )}
               </Container>
             </Tab>
-          </Tabs>
+            <Tab eventKey="comments" title="Comments">
+                <Comments showId={showDetails.id}></Comments>
+            </Tab >
+          </Tabs >
         </Row>
       </Container>
     </>
